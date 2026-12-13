@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bank statement",
+  "description": "Common bank statement format produced by bank-parser, schemaVersion 1.0",
+  "type": "object",
+  "required": ["schemaVersion", "bank", "account", "period", "balances", "transactions", "source"],
+  "additionalProperties": false,
+  "$defs": {
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "money": { "type": "number", "description": "Rounded to 2 decimals (kuruş)." },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+  },
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "bank": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "e.g. \"garanti\", or \"unknown\"" },
+        "name": { "type": "string" }
+      }
+    },
+    "account": {
+      "type": "object",
+      "required": ["type", "currency"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["checking", "savings", "credit_card", "unknown"] },
+        "iban": { "type": "string", "pattern": "^[A-Z]{2}\\d{2}[A-Z0-9]{10,30}$" },
+        "accountNumber": { "type": "string" },
+        "cardNumberMasked": { "type": "string" },
+        "holderName": { "type": "string" },
+        "currency": { "$ref": "#/$defs/currency" }
+      }
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": { "$ref": "#/$defs/date" },
+        "end": { "$ref": "#/$defs/date" }
+      }
+    },
+    "balances": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "opening": { "$ref": "#/$defs/money" },
+        "closing": { "$ref": "#/$defs/money" }
+      }
+    },
+    "creditCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "statementDate": { "$ref": "#/$defs/date" },
+        "dueDate": { "$ref": "#/$defs/date" },
+        "totalDue": { "$ref": "#/$defs/money" },
+        "minimumDue": { "$ref": "#/$defs/money" },
+        "limit": { "$ref": "#/$defs/money" },
+        "availableLimit": { "$ref": "#/$defs/money" }
+      }
+    },
+    "transactions": {
+      "type": "array",
+      "description": "Oldest first.",
+      "items": {
+        "type": "object",
+        "required": ["id", "date", "description", "amount", "currency", "direction"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$",
+            "description": "Deterministic; the same statement always gives the same ids."
+          },
+          "date": { "$ref": "#/$defs/date" },
+          "valueDate": { "$ref": "#/$defs/date" },
+          "description": { "type": "string" },
+          "amount": {
+            "$ref": "#/$defs/money",
+            "description": "Negative = money out of the holder's pocket, also for credit cards."
+          },
+          "currency": { "$ref": "#/$defs/currency" },
+          "direction": { "enum": ["in", "out"] },
+          "balance": { "$ref": "#/$defs/money" },
+          "reference": { "type": "string" },
+          "category": { "type": "string" },
+          "installment": {
+            "type": "object",
+            "required": ["current", "total"],
+            "additionalProperties": false,
+            "properties": {
+              "current": { "type": "integer", "minimum": 1 },
+              "total": { "type": "integer", "minimum": 2 }
+            }
+          },
+          "raw": { "type": "object", "additionalProperties": { "type": "string" } }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["format", "parser", "warnings"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "enum": ["csv", "xlsx", "html", "pdf"] },
+        "parser": { "type": "string" },
+        "fileName": { "type": "string" },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

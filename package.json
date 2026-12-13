@@ -1,0 +1,70 @@
+{
+  "name": "bank-parser",
+  "version": "0.1.0",
+  "description": "Converts Turkish bank and credit card statements (CSV, Excel, PDF) into one common JSON format. Library and CLI.",
+  "keywords": [
+    "bank",
+    "statement",
+    "parser",
+    "ekstre",
+    "banka",
+    "turkey",
+    "csv",
+    "excel",
+    "pdf",
+    "personal-finance",
+    "accounting"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/efelandtech/bank-parser.git"
+  },
+  "homepage": "https://github.com/efelandtech/bank-parser#readme",
+  "bugs": {
+    "url": "https://github.com/efelandtech/bank-parser/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./schema.json": "./schema/statement.schema.json"
+  },
+  "bin": {
+    "bank-parser": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schema"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
